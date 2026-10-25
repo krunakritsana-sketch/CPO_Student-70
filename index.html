@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>หลักสูตรพันจ่านักเรียน 70 พื้นที่พุทธมณฑล</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+        /* Loading Screen */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease-out, visibility 0.4s ease-out;
+        }
+        #loading.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+        .loading-text {
+            color: #4b5563;
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            padding: 0 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">กำลังโหลด หลักสูตรพันจ่านักเรียน 70 พื้นที่พุทธมณฑล...</div>
+    </div>
+
+    <!-- Iframe ครอบ Google Apps Script Web App -->
+    <iframe 
+        id="appFrame"
+        src="https://script.google.com/macros/s/AKfycbzrVw2MkG-B5BqYLAc6m5ro2FBHmBC4mky-P0TKTXfl7_isoinBEPI4FWACu4FT9__a/exec" 
+        allow="fullscreen; camera; microphone; geolocation" 
+        allowfullscreen>
+    </iframe>
+
+    <script>
+        const iframe = document.getElementById('appFrame');
+        const loading = document.getElementById('loading');
+
+        // ซ่อน Loading Screen เมื่อ iframe โหลดเสร็จ
+        iframe.addEventListener('load', function() {
+            loading.classList.add('fade-out');
+        });
+
+        // เผื่อกรณีโหลดนานเกิน 10 วินาที ให้ซ่อน loading ป้องกันค้าง
+        setTimeout(() => {
+            if (!loading.classList.contains('fade-out')) {
+                loading.classList.add('fade-out');
+            }
+        }, 10000);
+    </script>
+
+</body>
+</html>
