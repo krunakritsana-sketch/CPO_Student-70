@@ -1,101 +1,282 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>หลักสูตรพันจ่านักเรียน 70 พื้นที่พุทธมณฑล</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        html, body {
-            width: 100%;
-            height: 100dvh;
-            overflow: hidden;
-            background-color: #f8f9fa;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        }
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-        }
-        /* Loading Screen */
-        #loading {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            transition: opacity 0.4s ease-out, visibility 0.4s ease-out;
-        }
-        #loading.fade-out {
-            opacity: 0;
-            visibility: hidden;
-        }
-        .spinner {
-            width: 48px;
-            height: 48px;
-            border: 4px solid #e2e8f0;
-            border-top: 4px solid #3b82f6;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-bottom: 16px;
-        }
-        .loading-text {
-            color: #4b5563;
-            font-size: 16px;
-            font-weight: 500;
-            text-align: center;
-            padding: 0 20px;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2545">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ศูนย์รวมระบบสารสนเทศ">
+  <meta name="format-detection" content="telephone=no">
+
+  <title>ศูนย์รวมระบบสารสนเทศ | โรงเรียนพันจ่า กรมยุทธศึกษาทหารเรือ</title>
+  <meta name="description" content="ศูนย์รวมระบบสารสนเทศ โรงเรียนพันจ่า กรมยุทธศึกษาทหารเรือ">
+
+  <!-- ข้อมูลพรีวิวลิงก์ตอนแชร์ใน LINE / Facebook / Messenger -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ศูนย์รวมระบบสารสนเทศ | โรงเรียนพันจ่า กรมยุทธศึกษาทหารเรือ">
+  <meta property="og:description" content="ศูนย์รวมระบบสารสนเทศ โรงเรียนพันจ่า กรมยุทธศึกษาทหารเรือ">
+  <!-- ถ้ามีรูปพรีวิว ให้เปิดบรรทัดล่างและใส่ URL เต็ม (แนะนำขนาด 1200x630) -->
+  <!-- <meta property="og:image" content="https://your-domain.netlify.app/og-image.png"> -->
+
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;              /* ไม่มี scrollbar ที่หน้าครอบ */
+      background: #0b2545;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: "Sarabun", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+      color: #fff;
+    }
+
+    /* ===== กล่อง App เต็มจอ (กันแถบ address bar บนมือถือบัง) ===== */
+    #app {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100vh;                 /* fallback สำหรับเบราว์เซอร์เก่า */
+      height: 100dvh;                /* เบราว์เซอร์ใหม่ */
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+               env(safe-area-inset-bottom) env(safe-area-inset-left);
+      background: #ffffff;
+    }
+    @supports not (height: 100dvh) {
+      #app { height: var(--app-h, 100vh); }
+    }
+
+    #app-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .5s ease;
+    }
+    #app-frame.is-ready { opacity: 1; }
+
+    /* ===== Loading screen ===== */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, #13315c 0%, #0b2545 60%, #081a33 100%);
+      transition: opacity .6s ease, visibility .6s ease;
+    }
+    #loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .spinner {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      border: 5px solid rgba(255,255,255,.15);
+      border-top-color: #f4c430;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loader-title {
+      font-size: clamp(18px, 4.5vw, 24px);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .loader-sub {
+      font-size: clamp(13px, 3.5vw, 16px);
+      color: rgba(255,255,255,.75);
+      line-height: 1.5;
+    }
+
+    .bar {
+      width: min(260px, 70vw);
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(255,255,255,.15);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -40%;
+      width: 40%; height: 100%;
+      background: #f4c430;
+      border-radius: 4px;
+      animation: slide 1.3s ease-in-out infinite;
+    }
+    @keyframes slide { to { left: 100%; } }
+
+    /* ===== ข้อความกรณีโหลดช้า / ใช้งานไม่ได้ ===== */
+    #slow { display: none; max-width: 420px; }
+    #slow.show { display: block; }
+    #slow p { font-size: 14px; color: rgba(255,255,255,.85); margin-bottom: 14px; line-height: 1.6; }
+    .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-primary { background: #f4c430; color: #0b2545; }
+    .btn-ghost   { background: rgba(255,255,255,.12); color: #fff; }
+  </style>
 </head>
 <body>
 
-    <!-- Loading Screen -->
-    <div id="loading">
-        <div class="spinner"></div>
-        <div class="loading-text">กำลังโหลด หลักสูตรพันจ่านักเรียน 70 พื้นที่พุทธมณฑล...</div>
+  <!-- Loading screen -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <div class="loader-title">ศูนย์รวมระบบสารสนเทศ</div>
+    <div class="loader-sub">โรงเรียนพันจ่า กรมยุทธศึกษาทหารเรือ<br>กำลังโหลดระบบ กรุณารอสักครู่...</div>
+    <div class="bar" aria-hidden="true"></div>
+
+    <div id="slow">
+      <p id="slow-msg">ระบบใช้เวลาโหลดนานกว่าปกติ กรุณาตรวจสอบอินเทอร์เน็ต หรือลองใหม่อีกครั้ง</p>
+      <div class="btns">
+        <button class="btn btn-primary" id="btn-retry" type="button">ลองใหม่</button>
+        <button class="btn btn-ghost" id="btn-open" type="button">เปิดในเบราว์เซอร์</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Iframe ครอบ Google Apps Script Web App -->
-    <iframe 
-        id="appFrame"
-        src="https://script.google.com/macros/s/AKfycbzrVw2MkG-B5BqYLAc6m5ro2FBHmBC4mky-P0TKTXfl7_isoinBEPI4FWACu4FT9__a/exec" 
-        allow="fullscreen; camera; microphone; geolocation" 
-        allowfullscreen>
-    </iframe>
+  <!-- App -->
+  <div id="app">
+    <iframe
+      id="app-frame"
+      title="ศูนย์รวมระบบสารสนเทศ | โรงเรียนพันจ่า กรมยุทธศึกษาทหารเรือ"
+      allow="fullscreen"
+      allowfullscreen
+      scrolling="no"
+      frameborder="0"
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
 
-    <script>
-        const iframe = document.getElementById('appFrame');
-        const loading = document.getElementById('loading');
+  <noscript>
+    <iframe
+      src="https://script.google.com/macros/s/AKfycbyBR2_WjRmlZ_G9cehZD3ZrUph4xj1emcm0QGsOj55n2KlE_-F8OiRa-HjTr6mBxwKw/exec"
+      style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10000;background:#fff"
+      allow="fullscreen" allowfullscreen></iframe>
+  </noscript>
 
-        // ซ่อน Loading Screen เมื่อ iframe โหลดเสร็จ
-        iframe.addEventListener('load', function() {
-            loading.classList.add('fade-out');
-        });
+  <script>
+  (function () {
+    'use strict';
 
-        // เผื่อกรณีโหลดนานเกิน 10 วินาที ให้ซ่อน loading ป้องกันค้าง
-        setTimeout(() => {
-            if (!loading.classList.contains('fade-out')) {
-                loading.classList.add('fade-out');
-            }
-        }, 10000);
-    </script>
+    /* ================== ตั้งค่า ================== */
+    var CONFIG = {
+      APP_URL: 'https://script.google.com/macros/s/AKfycbyBR2_WjRmlZ_G9cehZD3ZrUph4xj1emcm0QGsOj55n2KlE_-F8OiRa-HjTr6mBxwKw/exec',
+      LOAD_TIMEOUT: 20000,       // ms – ถ้าเกินนี้จะแสดงปุ่มลองใหม่
+      LINE_OPEN_EXTERNAL: true   // true = เปิดจาก LINE แล้วเด้งไปเบราว์เซอร์หลัก (เสถียรที่สุด)
+    };
+    /* ============================================ */
 
+    var ua = navigator.userAgent || '';
+    var isLine = /\bLine\//i.test(ua);
+    var isFB   = /FBAN|FBAV|FB_IAB|FBIOS|FB4A|FBDV|Messenger/i.test(ua);
+
+    /* ---- LINE: บังคับเปิดใน Safari/Chrome (โดเมนยังเป็นของเราเหมือนเดิม) ---- */
+    if (isLine && CONFIG.LINE_OPEN_EXTERNAL) {
+      try {
+        var cur = new URL(location.href);
+        if (!cur.searchParams.has('openExternalBrowser')) {
+          cur.searchParams.set('openExternalBrowser', '1');
+          location.replace(cur.toString());
+          return;
+        }
+      } catch (e) { /* เบราว์เซอร์เก่ามาก: ข้ามไป */ }
+    }
+
+    /* ---- แก้ความสูงจอสำหรับเบราว์เซอร์ที่ไม่รองรับ dvh (in-app browser รุ่นเก่า) ---- */
+    var supportsDvh = window.CSS && CSS.supports && CSS.supports('height', '100dvh');
+    function setAppHeight() {
+      document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+    }
+    if (!supportsDvh) {
+      setAppHeight();
+      window.addEventListener('resize', setAppHeight);
+      window.addEventListener('orientationchange', function () { setTimeout(setAppHeight, 300); });
+    }
+
+    /* ---- ส่ง query string / hash ต่อไปยัง GAS (เช่น ?page=report) ---- */
+    function buildSrc() {
+      var url = CONFIG.APP_URL;
+      try {
+        var params = new URLSearchParams(location.search);
+        params.delete('openExternalBrowser');
+        params.delete('fbclid');   // พารามิเตอร์ที่ Facebook แนบมา
+        var qs = params.toString();
+        if (qs) url += (url.indexOf('?') > -1 ? '&' : '?') + qs;
+      } catch (e) {}
+      return url + (location.hash || '');
+    }
+
+    var frame  = document.getElementById('app-frame');
+    var loader = document.getElementById('loader');
+    var slow   = document.getElementById('slow');
+    var slowMsg = document.getElementById('slow-msg');
+    var timer  = null;
+    var loaded = false;
+
+    function hideLoader() {
+      if (loaded) return;
+      loaded = true;
+      clearTimeout(timer);
+      frame.classList.add('is-ready');
+      loader.classList.add('is-hidden');
+    }
+
+    function showSlow() {
+      if (loaded) return;
+      if (isFB) {
+        slowMsg.textContent = 'หากระบบไม่แสดงผลใน Facebook/Messenger ให้แตะเมนู ⋯ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์" หรือกดปุ่มด้านล่าง';
+      }
+      slow.classList.add('show');
+    }
+
+    function startLoad() {
+      loaded = false;
+      slow.classList.remove('show');
+      loader.classList.remove('is-hidden');
+      frame.classList.remove('is-ready');
+      clearTimeout(timer);
+      timer = setTimeout(showSlow, CONFIG.LOAD_TIMEOUT);
+      frame.src = buildSrc();
+    }
+
+    frame.addEventListener('load', function () {
+      if (!frame.getAttribute('src')) return; // ข้าม about:blank
+      hideLoader();
+    });
+
+    document.getElementById('btn-retry').addEventListener('click', startLoad);
+    document.getElementById('btn-open').addEventListener('click', function () {
+      // เปิดหน้าเว็บของเราเองในเบราว์เซอร์ภายนอก (ไม่เปิดเผย URL จริง)
+      window.open(location.href.split('#')[0], '_blank', 'noopener');
+    });
+
+    startLoad();
+  })();
+  </script>
 </body>
 </html>
